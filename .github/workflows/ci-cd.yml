@@ -1,0 +1,32 @@
+deploy:
+  needs: build-and-push
+  runs-on: ubuntu-latest
+
+  steps:
+    branch : main
+  - name: Deploy to Server via SSH
+    uses: appleboy/ssh-action@v1.0.0
+  
+    with:
+      host: ${{ secrets.SERVER_HOST }}
+      username: ${{ secrets.SERVER_USER }}
+      key: ${{ secrets.SERVER_SSH_KEY }}
+      script: |
+        cd /home/ubuntu/my-django-app
+        git pull origin main
+        docker compose down
+        docker compose up -d --build
+
+    branch : staging
+  - name: Deploy to Server via SSH
+    uses: appleboy/ssh-action@v1.0.0
+  
+    with:
+      host: ${{ secrets.DEVELOPMENT_SERVER_HOST }}
+      username: ${{ secrets.DEVELOPMENT_SERVER_USER }}
+      key: ${{ secrets.DEBELOP,MENT_SERVER_SSH_KEY }}
+      script: |
+        cd /home/ubuntu/my-django-app
+        git pull origin main
+        docker compose down
+        docker compose up -d --build
